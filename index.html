@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TCG TEAMAPP Dashboard</title>
+  <meta name="theme-color" content="#050505" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root {
+      --tcg-orange: #ff7a00;
+      --tcg-orange-soft: rgba(255,122,0,.35);
+      --bg: #000;
+      --text: #f5f5f5;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #000;
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0;
+    }
+    .dashboard-shell {
+      width: min(100vw, 864px);
+      position: relative;
+      background: #000;
+      line-height: 0;
+      user-select: none;
+    }
+    .dashboard-image {
+      width: 100%;
+      display: block;
+      height: auto;
+    }
+    .hotspot {
+      position: absolute;
+      display: block;
+      border-radius: 20px;
+      cursor: pointer;
+      text-decoration: none;
+      outline: none;
+      z-index: 5;
+      transition: box-shadow .18s ease, background-color .18s ease, transform .18s ease;
+    }
+    .hotspot:hover,
+    .hotspot:focus {
+      background: rgba(255,122,0,.08);
+      box-shadow:
+        0 0 0 2px rgba(255,122,0,.85),
+        0 0 24px rgba(255,122,0,.45);
+      transform: scale(1.015);
+    }
+    .hotspot span {
+      position: absolute;
+      left: -9999px;
+    }
+
+    .hint {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 20;
+      background: rgba(0,0,0,.78);
+      color: #fff;
+      border: 1px solid rgba(255,122,0,.55);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 13px;
+      line-height: 1;
+      opacity: .95;
+      box-shadow: 0 0 18px rgba(255,122,0,.18);
+      pointer-events: none;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.94);
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      overflow: auto;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+    }
+    .modal.open { display: flex; }
+    .modal-bar {
+      width: min(100%, 864px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(0,0,0,.98), rgba(0,0,0,.78));
+      border: 1px solid rgba(255,122,0,.55);
+      border-radius: 18px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      line-height: 1.1;
+      box-shadow: 0 0 28px rgba(255,122,0,.16);
+      backdrop-filter: blur(10px);
+    }
+    .modal-title {
+      min-width: 0;
+    }
+    .modal-title strong {
+      display: block;
+      color: #fff;
+      font-size: 18px;
+      letter-spacing: .08em;
+    }
+    .modal-title small {
+      color: var(--tcg-orange);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .btn {
+      border: 1px solid rgba(255,122,0,.7);
+      background: rgba(255,122,0,.08);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+    }
+    .btn:hover, .btn:focus {
+      background: rgba(255,122,0,.22);
+    }
+    .app-preview {
+      width: min(100%, 864px);
+      max-height: none;
+      border-radius: 18px;
+      border: 1px solid rgba(255,122,0,.35);
+      box-shadow: 0 0 30px rgba(255,122,0,.18);
+      display: block;
+    }
+
+    .fallback-list {
+      position: fixed;
+      right: 12px;
+      top: 12px;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    @media (min-width: 900px) {
+      .fallback-list { display: flex; }
+      .fallback-list button {
+        border: 1px solid rgba(255,122,0,.45);
+        background: rgba(0,0,0,.72);
+        color: #fff;
+        border-radius: 999px;
+        padding: 7px 10px;
+        font-size: 11px;
+        cursor: pointer;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard-shell" aria-label="TCG TEAMAPP clickable company dashboard">
+    <img class="dashboard-image" src="assets/dashboard.jpeg" alt="TCG TEAMAPP Company Dashboard" draggable="false" />
+    <a class="hotspot" href="#prodapp" data-app="prodapp" style="left:36.0%;top:18.4%;width:28.0%;height:15.0%"><span>Open PRODAPP - Production</span></a><a class="hotspot" href="#supportapp" data-app="supportapp" style="left:7.2%;top:31.0%;width:28.5%;height:15.5%"><span>Open SUPPORTAPP - Service & Support</span></a><a class="hotspot" href="#salesapp" data-app="salesapp" style="left:35.5%;top:31.0%;width:29.0%;height:15.5%"><span>Open SALESAPP - Sales</span></a><a class="hotspot" href="#testapp" data-app="testapp" style="left:64.5%;top:31.0%;width:28.5%;height:15.5%"><span>Open TESTAPP - Testing</span></a><a class="hotspot" href="#rdapp" data-app="rdapp" style="left:7.2%;top:45.0%;width:28.5%;height:15.5%"><span>Open RDAPP - R&D</span></a><a class="hotspot" href="#devapp" data-app="devapp" style="left:35.5%;top:45.0%;width:29.0%;height:15.5%"><span>Open DEVAPP - Software & Dev</span></a><a class="hotspot" href="#adminapp" data-app="adminapp" style="left:64.5%;top:45.0%;width:28.5%;height:15.5%"><span>Open ADMINAPP - Admin</span></a><a class="hotspot" href="#inventoryapp" data-app="inventoryapp" style="left:20.5%;top:59.0%;width:28.5%;height:15.0%"><span>Open INVENTORYAPP - Inventory</span></a><a class="hotspot" href="#shippingapp" data-app="shippingapp" style="left:51.5%;top:59.0%;width:28.5%;height:15.0%"><span>Open SHIPPINGAPP - Shipping</span></a>
+  </main>
+
+  <div class="fallback-list" aria-label="Quick app links">
+    <button type="button" data-app="prodapp">PRODAPP</button><button type="button" data-app="supportapp">SUPPORTAPP</button><button type="button" data-app="salesapp">SALESAPP</button><button type="button" data-app="testapp">TESTAPP</button><button type="button" data-app="rdapp">RDAPP</button><button type="button" data-app="devapp">DEVAPP</button><button type="button" data-app="adminapp">ADMINAPP</button><button type="button" data-app="inventoryapp">INVENTORYAPP</button><button type="button" data-app="shippingapp">SHIPPINGAPP</button>
+  </div>
+
+  <div class="hint">Tap an app thumbnail to open its mockup</div>
+
+  <section class="modal" id="appModal" aria-modal="true" role="dialog" aria-label="App mockup preview">
+    <div class="modal-bar">
+      <div class="modal-title">
+        <strong id="modalTitle">APP</strong>
+        <small id="modalSub">Dashboard mockup</small>
+      </div>
+      <div class="modal-actions">
+        <a class="btn" id="openImage" href="#" target="_blank" rel="noopener">Open image</a>
+        <button class="btn" type="button" id="closeModal">Back</button>
+      </div>
+    </div>
+    <img class="app-preview" id="appPreview" src="" alt="" />
+  </section>
+
+  <script>
+    const apps = {
+      "prodapp": {
+            "title": "PRODAPP",
+            "subtitle": "Production",
+            "image": "assets/prodapp.jpeg"
+      },
+      "supportapp": {
+            "title": "SUPPORTAPP",
+            "subtitle": "Service & Support",
+            "image": "assets/supportapp.jpeg"
+      },
+      "salesapp": {
+            "title": "SALESAPP",
+            "subtitle": "Sales",
+            "image": "assets/salesapp.jpeg"
+      },
+      "testapp": {
+            "title": "TESTAPP",
+            "subtitle": "Testing",
+            "image": "assets/testapp.jpeg"
+      },
+      "rdapp": {
+            "title": "RDAPP",
+            "subtitle": "R&D",
+            "image": "assets/rdapp.jpeg"
+      },
+      "devapp": {
+            "title": "DEVAPP",
+            "subtitle": "Software & Dev",
+            "image": "assets/devapp.jpeg"
+      },
+      "adminapp": {
+            "title": "ADMINAPP",
+            "subtitle": "Admin",
+            "image": "assets/adminapp.jpeg"
+      },
+      "inventoryapp": {
+            "title": "INVENTORYAPP",
+            "subtitle": "Inventory",
+            "image": "assets/inventoryapp.jpeg"
+      },
+      "shippingapp": {
+            "title": "SHIPPINGAPP",
+            "subtitle": "Shipping",
+            "image": "assets/shippingapp.jpeg"
+      }
+};
+
+    const modal = document.getElementById('appModal');
+    const title = document.getElementById('modalTitle');
+    const sub = document.getElementById('modalSub');
+    const img = document.getElementById('appPreview');
+    const openImage = document.getElementById('openImage');
+    const closeModal = document.getElementById('closeModal');
+
+    function openApp(appId, pushHash = true) {
+      const app = apps[appId];
+      if (!app) return;
+      title.textContent = 'TCG ' + app.title;
+      sub.textContent = app.subtitle + ' dashboard mockup';
+      img.src = app.image;
+      img.alt = 'TCG ' + app.title + ' ' + app.subtitle + ' dashboard mockup';
+      openImage.href = app.image;
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      if (pushHash) history.replaceState(null, '', '#' + appId);
+      setTimeout(() => closeModal.focus(), 50);
+    }
+
+    function closeApp() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+      img.src = '';
+    }
+
+    document.querySelectorAll('[data-app]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        openApp(el.dataset.app);
+      });
+    });
+
+    closeModal.addEventListener('click', closeApp);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeApp();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeApp();
+    });
+
+    // Direct-link support, for example index.html#inventoryapp
+    window.addEventListener('load', () => {
+      const appId = location.hash.replace('#', '');
+      if (apps[appId]) openApp(appId, false);
+    });
+  </script>
+</body>
+</html>
